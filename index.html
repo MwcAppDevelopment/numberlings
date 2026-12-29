@@ -1,0 +1,307 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="theme-color" content="#9ee6ff"><title>Numberlings</title>
+<style>
+*{box-sizing:border-box;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
+body{margin:0;height:100dvh;overflow:hidden;touch-action:none;background:linear-gradient(#8fdefc,#e1fafb 47%,#daf59a);color:#223d60;font:900 clamp(15px,2.2vmin,22px) ui-rounded,'Arial Rounded MT Bold',system-ui,sans-serif;display:flex;align-items:center;flex-direction:column;padding:max(12px,env(safe-area-inset-top)) max(10px,env(safe-area-inset-left),env(safe-area-inset-right)) max(16px,env(safe-area-inset-bottom))}
+button,nav,dialog{background:#fffefa;color:inherit;border:0;border-radius:24px;box-shadow:0 5px 0 #28495e25,0 7px 16px #20476613;font:inherit;padding:10px 16px;text-align:center}
+button{cursor:pointer;min-width:44px;min-height:44px;touch-action:manipulation}
+button:active{transform:translateY(3px);box-shadow:none}
+header,footer,nav,.row{display:flex;align-items:center;justify-content:center;gap:10px}
+header{width:100%;justify-content:space-between;padding:0 1vw}
+h1{margin:0;font-size:clamp(25px,4.7vmin,54px);letter-spacing:-.065em;color:#305184;-webkit-text-stroke:.2em white;paint-order:stroke;filter:drop-shadow(0 4px 0 #30769940);transform:rotate(-3deg)}
+h1 span{color:#fa705b}
+#scene{position:absolute;inset:0;width:100%;height:100%;z-index:-2}
+#task{margin:2vh 0 4px;background:#ffed95}
+#eq{font-size:clamp(19px,3.6vmin,40px);color:#243d62;letter-spacing:-.03em;border-radius:40px;margin:2vh 0 8px;max-width:96vw}
+main{width:100%;flex:1;position:relative;min-height:0}
+.pet{position:absolute;transform:translate(-50%,-50%);cursor:grab;touch-action:none}
+.pet *{pointer-events:none}
+.pet svg{overflow:visible;display:block;animation:pop .36s ease-out;filter:drop-shadow(0 4px 0 #20204b15)}
+.pet:before{content:'';background:#35643133;position:absolute;bottom:-3%;height:10%;border-radius:100%;width:110%;left:-5%}
+.pet b{position:absolute;bottom:106%;left:50%;transform:translateX(-50%);font-size:clamp(24px,5vmin,54px);-webkit-text-stroke:7px white;paint-order:stroke;line-height:1.1}
+.pet.hover svg{filter:drop-shadow(0 0 9px white) drop-shadow(0 0 6px #ffdd22)}
+.eye{transform-box:fill-box;transform-origin:center;animation:blink 4s infinite}
+@keyframes blink{45%,49%{transform:scaleY(1)}47%{transform:scaleY(.06)}}
+@keyframes pop{0%{transform:scale(.5)}70%{transform:scale(1.12)}}
+footer{flex-direction:column;gap:16px}
+#tools button{font-size:.86em;padding:8px 13px;border-radius:18px}
+#tools .on,#next{background:#324a80;color:white}
+nav{padding:10px;gap:clamp(5px,1vw,14px)}
+.num{background:var(--c);color:white;text-shadow:0 2px 1px #20365450;box-shadow:inset 0 4px #ffffff42,inset 0 -6px #24224426,0 3px 0 #21264720;border-radius:26%;font-size:clamp(24px,4vmin,44px);width:min(7.6vw,9vh,86px);aspect-ratio:1;padding:0 0 4px;touch-action:none}
+dialog{width:min(470px,95vw);max-height:92dvh;padding:20px;overflow:auto;touch-action:pan-y}
+dialog::backdrop{background:#17335866;backdrop-filter:blur(5px)}
+dialog button{background:#e6f5fc;margin:5px;padding:10px}
+dialog h2{margin:4px 0 14px}
+dialog p{font-weight:700}
+#x{float:right;border-radius:50%;margin:0}
+.grid{display:grid;grid-template-columns:repeat(5,1fr);clear:both}
+.grid button{margin:4px;min-width:0}
+[hidden]{display:none!important}
+@media(max-width:640px){
+header{flex-wrap:wrap;gap:9px;justify-content:center}h1{width:100%;text-align:center;font-size:32px}
+.row{gap:5px}#tools{gap:4px}#tools button{min-width:38px;padding-inline:5px!important}#task{padding:6px;font-size:14px}#task:not([hidden])+#eq{font-size:14px;padding:6px}header button{padding:7px 10px}
+nav{display:grid;grid-template-columns:repeat(6,1fr);gap:7px;padding:8px}.num{width:min(13vw,57px);min-width:0;min-height:0}
+#tools button{padding:7px 8px;font-size:13px}
+#eq{font-size:18px;margin-top:14px}
+}
+@media(max-height:510px){
+body{padding-top:5px;padding-bottom:max(8px,env(safe-area-inset-bottom))}
+header{flex-wrap:nowrap}header button,#tools button{min-height:36px;padding:5px 10px}
+h1{font-size:25px;width:auto}
+#eq,#task{margin:3px 0;min-height:34px;padding:4px 14px;font-size:17px}
+footer{gap:8px}nav{display:flex;padding:5px 9px}.num{min-width:0;min-height:0;width:min(6.4vw,11vh)}.pet b{font-size:21px}
+}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+<svg id="scene" viewBox="0 0 1200 800" preserveAspectRatio="none">
+<defs>
+<g id="cloud" fill="white"><rect width="190" height="45" rx="23"/><circle cx="63" r="38"/><circle cx="116" cy="-6" r="51"/></g>
+<g id="tree"><path d="M0 0V-104" stroke="#ac7952" stroke-width="19"/><path d="M0 -40Q-90 -38 -41 -147Q0 -230 41 -147Q90 -38 0 -40" fill="#46b992"/><path d="M-27 -121q4 -18 15 -25" stroke="#81dd98" stroke-width="12" stroke-linecap="round"/></g>
+<g id="flower"><path d="M0 0V24M0 22l-12 -9" stroke="#64b652" stroke-width="6" stroke-linecap="round"/><path d="M0 -9V9M-9 0H9" stroke="white" stroke-width="13" stroke-linecap="round"/><circle r="6" fill="#ffc348"/></g>
+<linearGradient id="grass" x2="0" y2="1"><stop stop-color="#d8f58f"/><stop offset="1" stop-color="#8ddd76"/></linearGradient>
+</defs>
+<g opacity=".85"><use href="#cloud" x="-30" y="180"/><use href="#cloud" transform="translate(880 154) scale(.65)"/><use href="#cloud" transform="translate(220 242) scale(.5)"/></g>
+<circle cx="1100" cy="206" r="69" fill="#fffaca"/><circle cx="1100" cy="206" r="56" fill="#ffda64"/>
+<path fill="#80dbc0" d="M0 365Q202 210 450 380T910 345Q1060 228 1200 300V800H0"/>
+<path fill="#93df85" d="M0 338Q320 335 570 461Q934 301 1200 368V800H0"/>
+<use href="#tree" x="86" y="435"/><use href="#tree" transform="translate(165 424) scale(.62)"/><use href="#tree" transform="translate(1124 450) scale(1.16)"/>
+<path fill="url(#grass)" d="M0 434 Q295 374 600 424T1200 410V800H0"/>
+<g id="dots"></g><use href="#flower" x="108" y="563"/><use href="#flower" transform="translate(149 580) scale(.7)"/><use href="#flower" x="1082" y="517"/><use href="#flower" x="991" y="654"/><use href="#flower" x="241" y="687"/>
+</svg>
+<header><h1>Number<span>lings</span></h1><div class="row"><button id="missions">⭐ Missions</button><button id="book">📖 <span id="count"></span></button><button id="audio" aria-label="Sound">🔊</button><button id="help" aria-label="How to play">?</button></div></header>
+<div class="row"><button hidden id="task"></button><button aria-live="polite" id="eq"></button><button hidden id="next">Next →</button></div>
+<main></main>
+<footer><div class="row" id="tools"><button class="on">✋ Move</button><button>✂️ Split</button><button>⧉ Copy</button><button>▦ Shape</button><button aria-label="Undo">↶</button><button aria-label="Clear">🗑</button></div><nav></nav></footer>
+<dialog><button id="x" aria-label="Close">×</button><section></section></dialog>
+<script>
+const $=s=>document.querySelector(s), board=$('main'), modal=$('dialog'), eq=$('#eq'), task=$('#task'), next=$('#next')
+const colors=['#8499b4','#f66468','#419cee','#ffab23','#42bf83','#a574ec','#13b8bd','#f06ca6','#ff7c39','#6975df','#2786a6']
+const color=n=>colors[n?1+(n-1)%10:0]
+const list=n=>Array.from({length:n},(_,i)=>i)
+$('#dots').innerHTML=list(70).map(i=>'<ellipse cx="'+i*179%1200+'" cy="'+(476+i*83%320)+'" rx="'+(3+i%9)+'" ry="3" fill="'+(i%2?'#fff9a4':'#63b766')+'" opacity=".52"/>').join('')
+let found=[2,3], done=[], sound=true, ctx
+try{({found,done,sound}=JSON.parse(localStorage.numberlings1))}catch{}
+function save(){
+ $('#count').textContent=found.length+'/21'
+ try{localStorage.numberlings1=JSON.stringify({found,done,sound})}catch{}
+}
+function say(t){
+ if(!sound||!window.speechSynthesis)return
+ speechSynthesis.cancel()
+ let u=new SpeechSynthesisUtterance(String(t).replace('×',' times ').replace('÷',' divided by ').replace('−',' minus ').replace('+',' plus ').replace('=',' equals '))
+ u.lang='en-US';u.rate=.91;u.pitch=1.14;speechSynthesis.speak(u)
+}
+function pop(){
+ if(!sound)return
+ try{
+ ctx??=new (window.AudioContext||window.webkitAudioContext)()
+ ctx.resume()
+ let o=ctx.createOscillator(),g=ctx.createGain(),t=ctx.currentTime
+ o.frequency.setValueAtTime(350,t);o.frequency.exponentialRampToValueAtTime(960,t+.105)
+ g.gain.setValueAtTime(.09,t);g.gain.exponentialRampToValueAtTime(.001,t+.15)
+ o.connect(g).connect(ctx.destination);o.start();o.stop(t+.16)
+ }catch{}
+}
+function party(){
+ if(matchMedia('(prefers-reduced-motion: reduce)').matches)return
+ for(let i of list(32)){
+ let e=document.createElement('i')
+ e.style.cssText='position:fixed;pointer-events:none;top:45%;left:50%;width:11px;height:16px;border-radius:4px;background:'+color(i)
+ document.body.append(e)
+ let dx=Math.random()*90-45
+ e.animate([{transform:'scale(0)'},{transform:'translate('+dx+'vw,-32vh) rotate(250deg)'},{transform:'translate('+dx*1.3+'vw,50vh) rotate(580deg)',opacity:0}],1000+Math.random()*450).onfinish=()=>e.remove()
+ }
+}
+const quests=[['+',2,3],['+',4,2],['−',5,2],['+',6,4],['−',10,4],['−',8,8],['×',3,2],['×',4,3],['÷',12,3],['÷',20,5]]
+let pets=[],mode=0,historyStack=[],mission=-1,won=false,drag=null
+const pet=(n,w=n<=3?1:Math.ceil(Math.sqrt(n)))=>({n,w})
+function art(n,w){
+ const h=Math.ceil((n||1)/w),cx=w*50,y=h*100,c=color(n)
+ let svg='<svg viewBox="0 0 '+w*100+' '+(y+22)+'" width="100%" height="100%">'
+ for(let x of [cx-23,cx+23])svg+='<rect x="'+(x-12)+'" y="'+(y-8)+'" width="25" height="29" rx="12" fill="#27395a"/>'
+ if(!n)svg+='<circle cx="50" cy="50" r="47" fill="#ffffff77" stroke="'+c+'" stroke-width="5" stroke-dasharray="10 5"/>'
+ for(let i of list(n)){
+ let x=i%w*100,b=y-100-Math.floor(i/w)*100
+ svg+='<g transform="translate('+x+' '+b+')"><rect width="100" height="100" rx="22" fill="'+c+'"/><rect x="3" y="3" width="94" height="94" fill="none" stroke="#132944" stroke-opacity=".16" stroke-width="6" rx="20"/><rect x="5" y="4" width="90" height="82" rx="18" fill="white" opacity=".15"/><path d="M14 26 Q14 13 27 13 H44" fill="none" stroke="#fff8" stroke-width="7" stroke-linecap="round"/></g>'
+ }
+ let face=h===1?cx:Math.min(cx,(n-(h-1)*w)*50)
+ svg+='<g transform="translate('+face+' 51)" fill="#202c4a">'
+ for(let d of [-1,1])svg+='<g class="eye" style="animation-delay:-'+n*.42+'s"><ellipse cx="'+d*20+'" cy="-7" rx="12" ry="16" fill="white"/><ellipse cx="'+d*19+'" cy="-6" rx="8" ry="11"/><circle cx="'+(d*19-3)+'" cy="-11" r="3" fill="white"/></g><ellipse cx="'+d*32+'" cy="10" rx="8" ry="5" fill="#ff7796" opacity=".8"/>'
+ return svg+(n%2?'<path d="M-14 11H14Q12 30 0 30T-14 11"/><path d="M-9 24Q0 16 9 24Q1 33 -9 24" fill="#ff8293"/>':'<path d="M-10 14Q0 28 10 14" fill="none" stroke="#202c4a" stroke-width="5" stroke-linecap="round"/>')+'</g></svg>'
+}
+function tool(i){
+ mode=i
+ ;[...$('#tools').children].forEach((e,j)=>e.classList.toggle('on',i===j))
+}
+function render(){
+ board.replaceChildren()
+ let W=board.clientWidth,H=board.clientHeight,N=pets.length
+ let cols=Math.min(N||1,W<H?2:N<=3?N:Math.ceil(N/2))||1
+ let rows=Math.ceil(N/cols)||1, cw=W/cols,ch=H/rows
+ let label=Math.min(50,Math.max(19,ch*.16))
+ pets.forEach((p,i)=>{
+ let {n,w}=p,h=Math.ceil((n||1)/w)+.22
+ let u=Math.min(100,cw*.77/w,(ch-label*1.6)*.87/h,Math.min(W,H)*.24)
+ let el=document.createElement('div')
+ el.className='pet';el.setAttribute('aria-label','Number '+n)
+ el.innerHTML='<b style="font-size:'+label+'px">'+n+'</b>'+art(n,w)
+ el.style.width=u*w+'px';el.style.height=u*h+'px'
+ let x=p.x*W||W/2+(i%cols-(Math.min(cols,N-Math.floor(i/cols)*cols)-1)/2)*Math.min(345,cw)
+ let y=p.y*H||(Math.floor(i/cols)+.5)*ch+label*.6+(N===2&&pets.every(a=>a.n<=3&&!a.x)?(3-n)*u/2:0)
+ el.style.left=Math.max(u*w/2,Math.min(W-u*w/2,x))+'px'
+ el.style.top=Math.max(label*1.3+u*h/2,Math.min(H-u*h/2,y))+'px'
+ el.onpointerdown=e=>start(e,i)
+ board.append(el)
+ if(!found.includes(n))found.push(n)
+ })
+ save()
+}
+function show(t,voice=t){eq.textContent=t;say(voice)}
+function reset(text){
+ tool(0);historyStack=[];won=false;next.hidden=true
+ task.hidden=mission<0
+ if(mission<0){pets=[pet(2),pet(3)];eq.textContent='Drag friends together!'}
+ else{
+ let [op,a,b]=quests[mission]
+ pets=op==='+'?[pet(a),pet(b)]:[pet(op==='×'?b:a)]
+ task.textContent=a+' '+op+' '+b+' = ?'
+ hint()
+ }
+ render()
+}
+function hint(){
+ let [op,a,b]=quests[mission]
+ show(({'+':'Drag together','−':'✂️ Split off '+b,'×':'⧉ Make '+a+' groups','÷':'▦ Share in '+b+' groups'})[op])
+}
+function record(){historyStack.push(JSON.stringify(pets));if(historyStack.length>40)historyStack.shift()}
+function change(arr,t,op,a,b){
+ record();pets=arr.map(({n,w})=>pet(n,w));tool(0);render();pop()
+ if(mission>=0&&!won){
+ let [o,x,y]=quests[mission]
+ if(op===o&&((a===x&&b===y)||(o==='+'&&b===x&&a===y))){
+ won=true;next.hidden=false;task.hidden=true;next.textContent=mission===9?'Finish':'Next →'
+ if(!done.includes(mission))done.push(mission)
+ save();party();show(t,t+'. Great job!');return
+ }
+ }
+ show(t);if(op)party()
+}
+function openPanel(html,fn){
+ $('section').innerHTML=html
+ $('section').onclick=e=>{let b=e.target.closest('button');if(b&&fn)fn(+b.value)}
+ if(!modal.open)modal.showModal()
+ modal.scrollTop=0
+}
+function act(i){
+ let {n,w}=pets[i],rest=pets.filter((_,j)=>j!==i)
+ if(mode===0)return show(n)
+ if(mode===1){
+ if(!n)return show('Zero has no blocks')
+ if(pets.length>=8)return show('Join two friends first')
+ openPanel('<h2>Split '+n+'</h2><p>Slide to take blocks away</p><div id="parts"></div><input aria-label="Take away" style="width:85%;height:42px" type="range" min="1" max="'+n+'" value="1"><h2 id="minus"></h2><button id="cut">✂️ Split</button>',()=>{
+ let k=+$('input').value;modal.close();change([...rest,pet(n-k),pet(k)],$('#minus').textContent,'−',n,k)
+ })
+ let update=()=>{
+ let k=+$('input').value
+ $('#parts').innerHTML=list(n).map(j=>'<i style="display:inline-block;margin:2px;width:24px;height:24px;border-radius:6px;background:'+color(n)+';opacity:'+(j<n-k?1:.24)+'"></i>').join('')
+ $('#minus').textContent=n+' − '+k+' = '+(n-k)
+ }
+ $('input').oninput=update;update();say('How many shall we take away?');return
+ }
+ if(mode===2){
+ if(pets.length>=8)return show('Join two friends first')
+ let groups=pets.filter(p=>p.n===n).length+1
+ change([...pets,pet(n,w)],groups+' × '+n+' = '+groups*n,'×',groups,n);return
+ }
+ if(!n)return show("Try a bigger number")
+ openPanel('<h2>Shape '+n+'</h2><p>How many groups?</p><div class="grid">'+list(n).map(j=>'<button value="'+(j+1)+'">'+(j+1)+'</button>').join('')+'</div><div id="array"></div>',k=>{
+ let q=Math.floor(n/k),r=n%k,t=n+' ÷ '+k+' = '+q+(r?' R '+r:'')
+ let size=Math.min(42,Math.floor(Math.min(innerWidth*.72,360)/Math.max(q,k+(r?1:0))))
+ $('#array').innerHTML='<h2>'+t+'</h2>'+list(k+(r?1:0)).map(j=>'<div style="line-height:0">'+list(j===k?r:q).map(()=>'<i style="display:inline-block;width:'+size+'px;height:'+size+'px;border:1px solid white;border-radius:22%;background:'+(j===k?'#ffb234':color(n))+'"></i>').join('')+'</div>').join('')+'<p>'+(r?r+' left over':k+' × '+q+' = '+n)+'</p><button id="use">✓ Done</button>'
+ say(t.replace(' R ',' remainder '))
+ $('#use').onclick=e=>{e.stopPropagation();modal.close();let a=pets.slice();a[i]=pet(n,q);change(a,t,'÷',n,k)}
+ $('#use').scrollIntoView({block:'nearest'})
+ })
+ say('How many groups?')
+}
+function start(e,i,n){
+ if(drag||won)return
+ e.preventDefault()
+ let el=e.currentTarget
+ el.setPointerCapture(e.pointerId)
+ drag={id:e.pointerId,i,n,x:e.clientX,y:e.clientY,el}
+}
+function target(e,d){
+ return [...board.children].findIndex((el,j)=>{
+ let b=el.getBoundingClientRect()
+ return j!==d.i&&e.clientX>b.left-14&&e.clientX<b.right+14&&e.clientY>b.top-18&&e.clientY<b.bottom+14
+ })
+}
+window.onpointermove=e=>{
+ let d=drag;if(!d||e.pointerId!==d.id)return
+ let dx=e.clientX-d.x,dy=e.clientY-d.y
+ if(mode===1&&d.i>=0){let k=Math.min(pets[d.i].n,Math.max(1,Math.round(Math.hypot(dx,dy)/30)));eq.textContent=pets[d.i].n+" − "+k+" = "+(pets[d.i].n-k)};if(!d.moving&&Math.hypot(dx,dy)<8)return
+ d.moving=true
+ d.el.style.zIndex=5;d.el.style.position=d.i<0?'relative':'absolute'
+ d.el.style.transform=(d.i<0?'':'translate(-50%,-50%) ')+'translate('+dx+'px,'+dy+'px) scale(1.08)'
+ let j=target(e,d)
+ ;[...board.children].forEach((el,k)=>el.classList.toggle('hover',j===k))
+}
+function end(e){
+ let d=drag;if(!d||e&&e.pointerId!==d.id)return
+ drag=null
+ let {el,i,moving}=d
+ el.style.transform=el.style.zIndex=''
+ if(i<0)el.style.position=''
+ board.querySelectorAll(".hover").forEach(el=>el.classList.remove("hover"));if(!e||e.type==='pointercancel')return render()
+ if(i>=0&&(!moving||mode===1)){act(i);if(moving&&modal.open&&$("input")){$("input").value=Math.max(1,Math.round(Math.hypot(e.clientX-d.x,e.clientY-d.y)/30));$("input").oninput()}return}
+ let n=i<0?d.n:pets[i].n,j=moving?target(e,d):-1
+ let box=board.getBoundingClientRect()
+ if(j>=0){
+ let m=pets[j].n
+ if(m+n>20){render();return show('Try a total up to 20')}
+ return change([...pets.filter((_,k)=>k!==i&&k!==j),pet(m+n)],n+' + '+m+' = '+(n+m),'+',n,m)
+ }
+ if(i<0){
+ if(pets.length>=8)return show('Join two friends first')
+ change([...pets,pet(n)],n)
+ }else{
+ let p=pets[i],r=el.getBoundingClientRect()
+ p.x=((r.left+r.right)/2+e.clientX-d.x-box.left)/box.width
+ p.y=((r.top+r.bottom)/2+e.clientY-d.y-box.top)/box.height
+ render()
+ }
+}
+window.onpointerup=window.onpointercancel=end
+window.onresize=()=>{end();render()}
+for(let n of list(11)){
+ let b=document.createElement('button');b.className='num';b.style.setProperty('--c',color(n));b.textContent=n;b.onpointerdown=e=>start(e,-1,n);$('nav').append(b)
+}
+$('#tools').onclick=e=>{
+ let i=[...$('#tools').children].indexOf(e.target)
+ if(i<0||drag||won)return
+ if(i<4){tool(i);show(['Drag friends together!','Tap a friend to split','Tap a friend to copy','Tap a friend to group'][i]);return}
+ if(i===4){
+ if(historyStack.length){pets=JSON.parse(historyStack.pop());render();tool(0);if(mission<0)show('Try another way!');else hint()}
+ else reset()
+ }else if(mission>=0)reset()
+ else change([],'Choose a number')
+}
+$('#x').onclick=()=>modal.close()
+$('#book').onclick=()=>openPanel('<h2>Numberpedia</h2><p>'+found.length+' of 21 friends found</p><div class="grid">'+list(21).map(n=>'<button value="'+n+'" style="'+(found.includes(n)?'background:'+color(n)+';color:white':'opacity:.5')+'">'+n+'</button>').join('')+'</div><p id="fact">Tap a number!</p>',n=>{
+ let t=found.includes(n)?n+' is '+(n%2?'odd':'even')+'. '+(n>1?list(n).filter(k=>k&&k<=Math.sqrt(n)&&n%k===0).map(k=>k+' × '+n/k).join(' or '):n+' + 0 = '+n):'Find '+n+' in the playground!'
+ $('#fact').textContent=t;say(t.replaceAll('×',' times '))
+})
+$('#missions').onclick=()=>openPanel('<h2>⭐ Missions</h2><div class="grid">'+quests.map((_,i)=>'<button value="'+i+'">'+(done.includes(i)?'⭐':i+1)+'</button>').join('')+'</div><p>Join · Split · Copy · Shape</p><button value="-1">Back to playground</button>',i=>{modal.close();mission=i;reset()})
+next.onclick=()=>{mission=mission===9?-1:mission+1;reset()}
+task.onclick=hint
+eq.onclick=()=>say(eq.textContent)
+$('#audio').onclick=()=>{sound=!sound;$('#audio').textContent=sound?'🔊':'🔇';window.speechSynthesis?.cancel();save();pop()}
+$('#help').onclick=()=>{
+ openPanel('<h2>Let’s play!</h2><p>Tap a number below to bring it to life. Drag friends together to add.</p><p>Choose a tool, then tap a friend.</p><p>✂️ Split to subtract<br>⧉ Copy to multiply<br>▦ Shape to divide</p><p>Tap ⭐ for missions or 📖 to meet all 21 friends.</p><button>Play</button>',()=>modal.close())
+ say($('section').innerText)
+}
+$('#audio').textContent=sound?'🔊':'🔇'
+reset()
+if('serviceWorker' in navigator && location.protocol==='https:')navigator.serviceWorker.register('./sw.js').catch(()=>{})
+</script></html>

@@ -193,7 +193,7 @@ function render(){
  let tiles=Math.floor(n/100)+Number(n%100>=10)+Number(n%10>0)
  w=Math.min(4,tiles);h=Math.ceil(tiles/4)+.18
  }
- let u=Math.max(1,Math.min(n>100?130:100,cw*.77/w,Math.max(18,(ch-label*1.6)*.87)/h,Math.min(W,H)*.24))
+ let u=Math.max(1,Math.min(n>100?130:100,(N>1?Math.min(270,cw*.73):cw*.77)/w,Math.max(18,(ch-label*1.6)*.87)/h,Math.min(W,H)*.24))
  let el=document.createElement('div')
  el.className=p.rem?'pet rem':'pet';el.setAttribute('aria-label','Number '+n)
  el.innerHTML='<b style="font-size:'+label+'px">'+n+'</b>'+art(n,w)

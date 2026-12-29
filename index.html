@@ -27,7 +27,7 @@ footer{flex-direction:column;gap:16px}
 #tools button{font-size:.86em;padding:8px 13px;border-radius:18px}
 #tools .on,#next{background:#324a80;color:white}
 nav{padding:10px;gap:clamp(5px,1vw,14px)}
-.num{background:var(--c);color:white;text-shadow:0 2px 1px #20365450;box-shadow:inset 0 4px #ffffff42,inset 0 -6px #24224426,0 3px 0 #21264720;border-radius:26%;font-size:clamp(24px,4vmin,44px);width:min(7.6vw,9vh,86px);aspect-ratio:1;padding:0 0 4px;touch-action:none}
+.num{background:var(--c);color:white;text-shadow:0 2px 1px #20365450;box-shadow:inset 0 4px #ffffff42,inset 0 -6px #24224426,0 3px 0 #21264720;border-radius:26%;font-size:clamp(24px,4vmin,44px);width:min(6.8vw,9vh,86px);aspect-ratio:1;padding:0 0 4px;touch-action:none}
 dialog{width:min(470px,95vw);max-height:92dvh;padding:20px;overflow:auto;touch-action:pan-y}
 dialog::backdrop{background:#17335866;backdrop-filter:blur(5px)}
 dialog button{background:#e6f5fc;margin:5px;padding:10px}
@@ -52,6 +52,25 @@ h1{font-size:25px;width:auto}
 footer{gap:8px}nav{display:flex;padding:5px 9px}.num{min-width:0;min-height:0;width:min(6.4vw,11vh)}.pet b{font-size:21px}
 }
 @media(prefers-reduced-motion:reduce){*{animation:none!important}}
+#ops{gap:9px}
+.op{touch-action:none;background:var(--ink);color:white;font:900 34px/1 system-ui;width:62px;height:50px;padding:0 0 4px;border-radius:17px;box-shadow:inset 0 -5px #17254e33,0 3px 0 #25475b22;cursor:grab}
+.op.active{outline:4px solid white}
+#token{position:absolute;transform:translate(-50%,-50%);z-index:2;width:48px;height:46px;border:3px solid white;cursor:pointer}
+.pet.chosen svg{filter:drop-shadow(0 0 6px white) drop-shadow(0 0 9px #ffd32f)}
+.pet.chosen b{background:#fff1ab;border-radius:14px;padding:0 5px}
+.pet.rem b:before{content:'R ';color:#ba5800}
+footer{gap:11px}
+#parts{max-height:28vh;overflow:auto;touch-action:pan-y}
+#library{max-height:48dvh;overflow:auto;touch-action:pan-y}
+#library button{font-size:16px;padding:6px 2px}
+@media(max-width:640px){footer{gap:9px}.op{width:55px;height:44px;font-size:31px}#eq{margin-top:9px}nav{grid-template-columns:repeat(6,1fr)}}
+@media(max-height:510px) and (orientation:landscape){
+ footer{display:grid;grid-template-columns:auto auto;gap:7px 12px;align-items:center}
+ #ops{grid-row:span 2;display:grid;grid-template-columns:repeat(2,1fr);gap:5px}
+ .op{width:46px;height:39px;min-height:36px;font-size:27px}
+ .num{width:min(5.5vw,11vh)}nav{gap:4px}
+}
+@media(max-height:690px) and (orientation:portrait){.num{width:min(11vw,45px)}h1{font-size:24px}header{gap:3px}footer{gap:6px}}
 </style>
 <svg id="scene" viewBox="0 0 1200 800" preserveAspectRatio="none">
 <defs>
@@ -71,7 +90,7 @@ footer{gap:8px}nav{display:flex;padding:5px 9px}.num{min-width:0;min-height:0;wi
 <header><h1>Number<span>lings</span></h1><div class="row"><button id="missions">⭐ Missions</button><button id="book">📖 <span id="count"></span></button><button id="audio" aria-label="Sound">🔊</button><button id="help" aria-label="How to play">?</button></div></header>
 <div class="row"><button hidden id="task"></button><button aria-live="polite" id="eq"></button><button hidden id="next">Next →</button></div>
 <main></main>
-<footer><div class="row" id="tools"><button class="on">✋ Move</button><button>✂️ Split</button><button>⧉ Copy</button><button>▦ Shape</button><button aria-label="Undo">↶</button><button aria-label="Clear">🗑</button></div><nav></nav></footer>
+<footer><div class="row" id="ops"></div><div class="row" id="tools"><button class="on">✋ Move</button><button>✂️ Split</button><button>⧉ Copy</button><button>▦ Shape</button><button aria-label="Undo">↶</button><button aria-label="Clear">🗑</button></div><nav></nav></footer>
 <dialog><button id="x" aria-label="Close">×</button><section></section></dialog>
 <script>
 const $=s=>document.querySelector(s), board=$('main'), modal=$('dialog'), eq=$('#eq'), task=$('#task'), next=$('#next')
@@ -82,13 +101,13 @@ $('#dots').innerHTML=list(70).map(i=>'<ellipse cx="'+i*179%1200+'" cy="'+(476+i*
 let found=[2,3], done=[], sound=true, ctx
 try{({found,done,sound}=JSON.parse(localStorage.numberlings1))}catch{}
 function save(){
- $('#count').textContent=found.length+'/21'
+ $('#count').textContent=found.length+' ★'
  try{localStorage.numberlings1=JSON.stringify({found,done,sound})}catch{}
 }
 function say(t){
  if(!sound||!window.speechSynthesis)return
  speechSynthesis.cancel()
- let u=new SpeechSynthesisUtterance(String(t).replace('×',' times ').replace('÷',' divided by ').replace('−',' minus ').replace('+',' plus ').replace('=',' equals '))
+ let u=new SpeechSynthesisUtterance(String(t).replace(" R "," remainder ").replace('×',' times ').replace('÷',' divided by ').replace('−',' minus ').replace('+',' plus ').replace('=',' equals '))
  u.lang='en-US';u.rate=.91;u.pitch=1.14;speechSynthesis.speak(u)
 }
 function pop(){
@@ -115,7 +134,29 @@ function party(){
 const quests=[['+',2,3],['+',4,2],['−',5,2],['+',6,4],['−',10,4],['−',8,8],['×',3,2],['×',4,3],['÷',12,3],['÷',20,5]]
 let pets=[],mode=0,historyStack=[],mission=-1,won=false,drag=null
 const pet=(n,w=n<=3?1:Math.ceil(Math.sqrt(n)))=>({n,w})
+// Bundle ten units as a rod and ten rods as one hundred.
+function bundles(n){
+ let hundreds=Math.floor(n/100), tens=Math.floor(n/10)%10, ones=n%10
+ let pieces=list(hundreds).map(()=>100).concat(tens?[10]:[],ones?[1]:[])
+ let cols=Math.min(4,pieces.length),rows=Math.ceil(pieces.length/cols)
+ let out='<svg viewBox="0 0 '+cols*112+' '+(rows*112+20)+'">'
+ pieces.forEach((v,i)=>{
+ let x=i%cols*112,y=Math.floor(i/cols)*112
+ out+='<g transform="translate('+x+' '+y+')"><rect width="108" height="108" rx="16" fill="#fffdf3" stroke="'+color(n)+'" stroke-width="3"/>'
+ let c=v===100?'#875add':v===10?'#269ada':'#f67747'
+ if(v===100){
+ out+='<rect x="6" y="6" width="96" height="96" rx="10" fill="'+c+'"/>'
+ for(let k=1;k<10;k++)out+='<path d="M6 '+(6+9.6*k)+'h96 M'+(6+9.6*k)+' 6v96" stroke="#fff" opacity=".52"/>'
+ }else for(let j of list(v===10?tens:ones)){
+ out+='<rect x="'+(7+j*10)+'" y="'+(v===10?8:50)+'" width="8" height="'+(v===10?92:9)+'" rx="3" fill="'+c+'"/>'
+ if(v===10)for(let k=1;k<10;k++)out+='<path d="M'+(7+j*10)+' '+(8+k*9.2)+'h8" stroke="white"/>'
+ }
+ out+='<rect x="21" y="65" width="66" height="36" rx="13" fill="#fff"/><text x="54" y="92" text-anchor="middle" fill="#223d60" font-size="28" font-weight="900">'+(v===100?100:v===10?tens*10:ones)+'</text></g>'
+ })
+ return out+'<g transform="translate(54 23)"><rect x="-35" y="-17" width="70" height="36" rx="16" fill="white"/><path d="M-20 -5v7M20 -5v7M-7 3q7 12 14 0" stroke="#223d60" stroke-width="6" stroke-linecap="round" fill="none" class="eye"/></g></svg>'
+}
 function art(n,w){
+ if(n>100)return bundles(n)
  const h=Math.ceil((n||1)/w),cx=w*50,y=h*100,c=color(n)
  let svg='<svg viewBox="0 0 '+w*100+' '+(y+22)+'" width="100%" height="100%">'
  for(let x of [cx-23,cx+23])svg+='<rect x="'+(x-12)+'" y="'+(y-8)+'" width="25" height="29" rx="12" fill="#27395a"/>'
@@ -129,7 +170,14 @@ function art(n,w){
  for(let d of [-1,1])svg+='<g class="eye" style="animation-delay:-'+n*.42+'s"><ellipse cx="'+d*20+'" cy="-7" rx="12" ry="16" fill="white"/><ellipse cx="'+d*19+'" cy="-6" rx="8" ry="11"/><circle cx="'+(d*19-3)+'" cy="-11" r="3" fill="white"/></g><ellipse cx="'+d*32+'" cy="10" rx="8" ry="5" fill="#ff7796" opacity=".8"/>'
  return svg+(n%2?'<path d="M-14 11H14Q12 30 0 30T-14 11"/><path d="M-9 24Q0 16 9 24Q1 33 -9 24" fill="#ff8293"/>':'<path d="M-10 14Q0 28 10 14" fill="none" stroke="#202c4a" stroke-width="5" stroke-linecap="round"/>')+'</g></svg>'
 }
+let pending=null
+function cancelOp(){
+ pending=null;$('#token')?.remove()
+ board.querySelector('.chosen')?.classList.remove('chosen')
+ $('#ops .active')?.classList.remove('active')
+}
 function tool(i){
+ cancelOp()
  mode=i
  ;[...$('#tools').children].forEach((e,j)=>e.classList.toggle('on',i===j))
 }
@@ -141,9 +189,13 @@ function render(){
  let label=Math.min(50,Math.max(19,ch*.16))
  pets.forEach((p,i)=>{
  let {n,w}=p,h=Math.ceil((n||1)/w)+.22
- let u=Math.min(100,cw*.77/w,(ch-label*1.6)*.87/h,Math.min(W,H)*.24)
+ if(n>100){
+ let tiles=Math.floor(n/100)+Number(n%100>=10)+Number(n%10>0)
+ w=Math.min(4,tiles);h=Math.ceil(tiles/4)+.18
+ }
+ let u=Math.max(1,Math.min(n>100?130:100,cw*.77/w,Math.max(18,(ch-label*1.6)*.87)/h,Math.min(W,H)*.24))
  let el=document.createElement('div')
- el.className='pet';el.setAttribute('aria-label','Number '+n)
+ el.className=p.rem?'pet rem':'pet';el.setAttribute('aria-label','Number '+n)
  el.innerHTML='<b style="font-size:'+label+'px">'+n+'</b>'+art(n,w)
  el.style.width=u*w+'px';el.style.height=u*h+'px'
  let x=p.x*W||W/2+(i%cols-(Math.min(cols,N-Math.floor(i/cols)*cols)-1)/2)*Math.min(345,cw)
@@ -160,7 +212,7 @@ function show(t,voice=t){eq.textContent=t;say(voice)}
 function reset(text){
  tool(0);historyStack=[];won=false;next.hidden=true
  task.hidden=mission<0
- if(mission<0){pets=[pet(2),pet(3)];eq.textContent='Drag friends together!'}
+ if(mission<0){pets=[pet(2),pet(3)];eq.textContent='Drag a sign between friends!'}
  else{
  let [op,a,b]=quests[mission]
  pets=op==='+'?[pet(a),pet(b)]:[pet(op==='×'?b:a)]
@@ -175,10 +227,10 @@ function hint(){
 }
 function record(){historyStack.push(JSON.stringify(pets));if(historyStack.length>40)historyStack.shift()}
 function change(arr,t,op,a,b){
- record();pets=arr.map(({n,w})=>pet(n,w));tool(0);render();pop()
+ record();pets=arr.map(({n,w,rem})=>({...pet(n,w),rem}));tool(0);render();pop()
  if(mission>=0&&!won){
  let [o,x,y]=quests[mission]
- if(op===o&&((a===x&&b===y)||(o==='+'&&b===x&&a===y))){
+ if(op===o&&((a===x&&b===y)||((o==='+'||o==='×')&&b===x&&a===y))){
  won=true;next.hidden=false;task.hidden=true;next.textContent=mission===9?'Finish':'Next →'
  if(!done.includes(mission))done.push(mission)
  save();party();show(t,t+'. Great job!');return
@@ -203,7 +255,7 @@ function act(i){
  })
  let update=()=>{
  let k=+$('input').value
- $('#parts').innerHTML=list(n).map(j=>'<i style="display:inline-block;margin:2px;width:24px;height:24px;border-radius:6px;background:'+color(n)+';opacity:'+(j<n-k?1:.24)+'"></i>').join('')
+ $('#parts').innerHTML=n>50?'<p>'+ (n-k)+' stay · '+k+' leave</p>':list(n).map(j=>'<i style="display:inline-block;margin:2px;width:24px;height:24px;border-radius:6px;background:'+color(n)+';opacity:'+(j<n-k?1:.24)+'"></i>').join('')
  $('#minus').textContent=n+' − '+k+' = '+(n-k)
  }
  $('input').oninput=update;update();say('How many shall we take away?');return
@@ -211,18 +263,71 @@ function act(i){
  if(mode===2){
  if(pets.length>=8)return show('Join two friends first')
  let groups=pets.filter(p=>p.n===n).length+1
+ if(groups*n>1000)return show('Try smaller groups')
  change([...pets,pet(n,w)],groups+' × '+n+' = '+groups*n,'×',groups,n);return
  }
  if(!n)return show("Try a bigger number")
- openPanel('<h2>Shape '+n+'</h2><p>How many groups?</p><div class="grid">'+list(n).map(j=>'<button value="'+(j+1)+'">'+(j+1)+'</button>').join('')+'</div><div id="array"></div>',k=>{
+ openPanel('<h2>Shape '+n+'</h2><p>How many groups?</p><div class="grid">'+list(Math.min(n,20)).map(j=>'<button value="'+(j+1)+'">'+(j+1)+'</button>').join('')+'</div><div id="array"></div>',k=>{
  let q=Math.floor(n/k),r=n%k,t=n+' ÷ '+k+' = '+q+(r?' R '+r:'')
- let size=Math.min(42,Math.floor(Math.min(innerWidth*.72,360)/Math.max(q,k+(r?1:0))))
- $('#array').innerHTML='<h2>'+t+'</h2>'+list(k+(r?1:0)).map(j=>'<div style="line-height:0">'+list(j===k?r:q).map(()=>'<i style="display:inline-block;width:'+size+'px;height:'+size+'px;border:1px solid white;border-radius:22%;background:'+(j===k?'#ffb234':color(n))+'"></i>').join('')+'</div>').join('')+'<p>'+(r?r+' left over':k+' × '+q+' = '+n)+'</p><button id="use">✓ Done</button>'
+ let size=Math.max(2,Math.min(42,Math.floor(Math.min(innerWidth*.72,360)/Math.max(q,k+(r?1:0)))))
+ $('#array').innerHTML='<h2>'+t+'</h2>'+(q>30?'<p>'+k+' groups of '+q+'</p>':list(k+(r?1:0)).map(j=>'<div style="line-height:0">'+list(j===k?r:q).map(()=>'<i style="display:inline-block;width:'+size+'px;height:'+size+'px;border:1px solid white;border-radius:22%;background:'+(j===k?'#ffb234':color(n))+'"></i>').join('')+'</div>').join(''))+'<p>'+(r?r+' left over':k+' × '+q+' = '+n)+'</p><button id="use">✓ Done</button>'
  say(t.replace(' R ',' remainder '))
- $('#use').onclick=e=>{e.stopPropagation();modal.close();let a=pets.slice();a[i]=pet(n,q);change(a,t,'÷',n,k)}
+ $('#use').onclick=e=>{e.stopPropagation();modal.close();let a=pets.slice();a[i]=pet(n,n<=100&&q<=12&&k<=12?q:undefined);change(a,t,'÷',n,k)}
  $('#use').scrollIntoView({block:'nearest'})
  })
  say('How many groups?')
+}
+// The first operand always comes from the selected creature or the left side.
+const ops=['+','−','×','÷']
+for(let [idx,sign] of ops.entries()){
+ let b=document.createElement('button')
+ b.className='op';b.textContent=sign;b.style.setProperty('--ink',['#078365','#da505a','#7953d2','#2476ca'][idx])
+ b.setAttribute('aria-label',['Add','Subtract','Multiply','Divide'][idx])
+ b.onpointerdown=e=>start(e,-2,sign)
+ $('#ops').append(b)
+}
+function calculate(sign,i,j,value){
+ let a=pets[i].n,b=j<0?value:pets[j].n
+ tool(0)
+ let rest=pets.filter((_,k)=>k!==i&&k!==j)
+ if(sign==="−"&&a<b){if(j>=0){arm(sign,j);return show(b+" − ?", "Start with "+b+". Choose a smaller friend.")}return show("Try a smaller number")}
+ if(sign==='÷'&&!b)return show('Choose a group count above zero')
+ let q=sign==='+'?a+b:sign==='−'?a-b:sign==='×'?a*b:Math.floor(a/b)
+ if(q>1000)return show('Try a result up to 1,000')
+ let r=sign==='÷'?a%b:0
+ if(r&&rest.length>6)return show('Make room for the remainder')
+ let width=sign==='×'&&a&&b&&a<=10&&b<=10?b:undefined
+ rest.push(pet(q,width))
+ if(r)rest.push({...pet(r),rem:true})
+ change(rest,a+' '+sign+' '+b+' = '+q+(r?' R '+r:''),sign,a,b)
+}
+function arm(sign,i,x,y){
+ tool(0)
+ pending={sign,i}
+ let source=$('#ops').children[ops.indexOf(sign)],t=source.cloneNode(true)
+ source.classList.add('active')
+ t.id='token';t.setAttribute('aria-label','Cancel operation')
+ if(i>=0){
+ let el=board.children[i]
+ el.classList.add('chosen')
+ x=el.offsetLeft+el.offsetWidth/2+20;y=el.offsetTop-el.offsetHeight/2
+ }
+ t.style.left=Math.max(26,Math.min(board.clientWidth-26,x))+'px'
+ t.style.top=Math.max(24,Math.min(board.clientHeight-24,y))+'px'
+ t.onpointerdown=e=>start(e,-2,sign)
+ t.onclick=()=>{cancelOp();show('Drag friends together!')}
+ board.append(t)
+ show(i<0?'Pick the first friend':pets[i].n+' '+sign+' ?')
+}
+function dropOp(sign,j,e,moving,box){
+ if(j>=0)return arm(sign,j)
+ let x=moving?e.clientX-box.left:box.width/2,y=moving?e.clientY-box.top:box.height/2
+ if(moving){
+ let row=[...board.querySelectorAll('.pet')].map((el,i)=>({i,x:el.offsetLeft,y:el.offsetTop,h:el.offsetHeight})).filter(p=>Math.abs(p.y-y)<p.h/2+35).sort((a,b)=>a.x-b.x)
+ let right=row.findIndex(p=>p.x>x)
+ if(right>0)return calculate(sign,row[right-1].i,row[right].i)
+ }
+ arm(sign,pets.length===1?0:-1,x,y)
 }
 function start(e,i,n){
  if(drag||won)return
@@ -232,7 +337,7 @@ function start(e,i,n){
  drag={id:e.pointerId,i,n,x:e.clientX,y:e.clientY,el}
 }
 function target(e,d){
- return [...board.children].findIndex((el,j)=>{
+ return [...board.querySelectorAll('.pet')].findIndex((el,j)=>{
  let b=el.getBoundingClientRect()
  return j!==d.i&&e.clientX>b.left-14&&e.clientX<b.right+14&&e.clientY>b.top-18&&e.clientY<b.bottom+14
  })
@@ -242,8 +347,8 @@ window.onpointermove=e=>{
  let dx=e.clientX-d.x,dy=e.clientY-d.y
  if(mode===1&&d.i>=0){let k=Math.min(pets[d.i].n,Math.max(1,Math.round(Math.hypot(dx,dy)/30)));eq.textContent=pets[d.i].n+" − "+k+" = "+(pets[d.i].n-k)};if(!d.moving&&Math.hypot(dx,dy)<8)return
  d.moving=true
- d.el.style.zIndex=5;d.el.style.position=d.i<0?'relative':'absolute'
- d.el.style.transform=(d.i<0?'':'translate(-50%,-50%) ')+'translate('+dx+'px,'+dy+'px) scale(1.08)'
+ d.el.style.zIndex=5;d.el.style.position=d.i<0&&d.el.id!=='token'?'relative':'absolute'
+ d.el.style.transform=(d.i<0&&d.el.id!=='token'?'':'translate(-50%,-50%) ')+'translate('+dx+'px,'+dy+'px) scale(1.08)'
  let j=target(e,d)
  ;[...board.children].forEach((el,k)=>el.classList.toggle('hover',j===k))
 }
@@ -253,13 +358,26 @@ function end(e){
  let {el,i,moving}=d
  el.style.transform=el.style.zIndex=''
  if(i<0)el.style.position=''
- board.querySelectorAll(".hover").forEach(el=>el.classList.remove("hover"));if(!e||e.type==='pointercancel')return render()
+ board.querySelectorAll(".hover").forEach(el=>el.classList.remove("hover"));if(!e||e.type==='pointercancel'){cancelOp();return render()}
+ let box=board.getBoundingClientRect(),j=moving?target(e,d):-1
+ if(i===-2&&el.id==='token'&&!moving){cancelOp();return show('Drag friends together!')}
+ if(i===-2)return dropOp(d.n,j,e,moving,box)
+ if(pending){
+ let {sign,i:first}=pending
+ if(first<0){
+ if(i>=0&&j>=0)return calculate(sign,i,j)
+ if(i>=0)return arm(sign,i)
+ if(pets.length>=8)return show('Pick a friend on the grass')
+ pets.push(pet(d.n));render();return arm(sign,pets.length-1)
+ }
+ if(first===i&&j<0)return show('Choose another friend')
+ return calculate(sign,first,first===i?j:i,d.n)
+ }
  if(i>=0&&(!moving||mode===1)){act(i);if(moving&&modal.open&&$("input")){$("input").value=Math.max(1,Math.round(Math.hypot(e.clientX-d.x,e.clientY-d.y)/30));$("input").oninput()}return}
- let n=i<0?d.n:pets[i].n,j=moving?target(e,d):-1
- let box=board.getBoundingClientRect()
+ let n=i<0?d.n:pets[i].n
  if(j>=0){
  let m=pets[j].n
- if(m+n>20){render();return show('Try a total up to 20')}
+ if(m+n>1000){render();return show('Try a total up to 1,000')}
  return change([...pets.filter((_,k)=>k!==i&&k!==j),pet(m+n)],n+' + '+m+' = '+(n+m),'+',n,m)
  }
  if(i<0){
@@ -273,9 +391,9 @@ function end(e){
  }
 }
 window.onpointerup=window.onpointercancel=end
-window.onresize=()=>{end();render()}
-for(let n of list(11)){
- let b=document.createElement('button');b.className='num';b.style.setProperty('--c',color(n));b.textContent=n;b.onpointerdown=e=>start(e,-1,n);$('nav').append(b)
+window.onresize=()=>{end();if(pending){cancelOp();eq.textContent='Drag a sign between friends!'}render()}
+for(let n of [...list(11),100]){
+ let b=document.createElement('button');b.className='num';b.style.setProperty('--c',color(n));b.textContent=n;if(n===100)b.style.fontSize='clamp(13px,3.8vw,23px)';b.onpointerdown=e=>start(e,-1,n);$('nav').append(b)
 }
 $('#tools').onclick=e=>{
  let i=[...$('#tools').children].indexOf(e.target)
@@ -288,7 +406,7 @@ $('#tools').onclick=e=>{
  else change([],'Choose a number')
 }
 $('#x').onclick=()=>modal.close()
-$('#book').onclick=()=>openPanel('<h2>Numberpedia</h2><p>'+found.length+' of 21 friends found</p><div class="grid">'+list(21).map(n=>'<button value="'+n+'" style="'+(found.includes(n)?'background:'+color(n)+';color:white':'opacity:.5')+'">'+n+'</button>').join('')+'</div><p id="fact">Tap a number!</p>',n=>{
+$('#book').onclick=()=>openPanel('<h2>Numberpedia</h2><p>'+found.length+' friends found · Best '+Math.max(...found)+'</p><p id="fact">Tap a number!</p><div class="grid" id="library">'+[...list(21),...found.filter(n=>n>20).sort((a,b)=>a-b)].map(n=>'<button value="'+n+'" style="'+(found.includes(n)?'background:'+color(n)+';color:white':'opacity:.5')+'">'+n+'</button>').join('')+'</div>',n=>{
  let t=found.includes(n)?n+' is '+(n%2?'odd':'even')+'. '+(n>1?list(n).filter(k=>k&&k<=Math.sqrt(n)&&n%k===0).map(k=>k+' × '+n/k).join(' or '):n+' + 0 = '+n):'Find '+n+' in the playground!'
  $('#fact').textContent=t;say(t.replaceAll('×',' times '))
 })
@@ -298,7 +416,7 @@ task.onclick=hint
 eq.onclick=()=>say(eq.textContent)
 $('#audio').onclick=()=>{sound=!sound;$('#audio').textContent=sound?'🔊':'🔇';window.speechSynthesis?.cancel();save();pop()}
 $('#help').onclick=()=>{
- openPanel('<h2>Let’s play!</h2><p>Tap a number below to bring it to life. Drag friends together to add.</p><p>Choose a tool, then tap a friend.</p><p>✂️ Split to subtract<br>⧉ Copy to multiply<br>▦ Shape to divide</p><p>Tap ⭐ for missions or 📖 to meet all 21 friends.</p><button>Play</button>',()=>modal.close())
+ openPanel('<h2>Let’s play!</h2><p>Tap a number below to bring it to life. Drag friends together to add.</p><p>Drag +, −, × or ÷ between friends, left to right. Or drop a sign on one friend and tap another number. R means left over.</p><p>Build up to 1,000! Purple squares are hundreds, blue sticks are tens and orange dots are ones on big friends.</p><p>✂️ Split to subtract<br>⧉ Copy to multiply<br>▦ Shape to divide</p><p>Tap ⭐ for missions or 📖 to meet all 21 friends.</p><button>Play</button>',()=>modal.close())
  say($('section').innerText)
 }
 $('#audio').textContent=sound?'🔊':'🔇'
